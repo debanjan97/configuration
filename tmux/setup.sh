@@ -1,1 +1,37 @@
+#!/bin/bash
+set -e
+
+echo "Setting up tmux configuration..."
+
+# Copy config file
 cp .tmux.conf ~/.tmux.conf
+echo "✓ Copied .tmux.conf to ~/.tmux.conf"
+
+# Install TPM (Tmux Plugin Manager) if not present
+TPM_DIR="$HOME/.tmux/plugins/tpm"
+if [ ! -d "$TPM_DIR" ]; then
+    echo "Installing TPM..."
+    git clone https://github.com/tmux-plugins/tpm "$TPM_DIR"
+    echo "✓ TPM installed"
+else
+    echo "✓ TPM already installed"
+fi
+
+# Install Catppuccin theme if not present
+CATPPUCCIN_DIR="$HOME/.config/tmux/plugins/catppuccin/tmux"
+if [ ! -d "$CATPPUCCIN_DIR" ]; then
+    echo "Installing Catppuccin theme..."
+    mkdir -p "$HOME/.config/tmux/plugins/catppuccin"
+    git clone https://github.com/catppuccin/tmux.git "$CATPPUCCIN_DIR"
+    echo "✓ Catppuccin theme installed"
+else
+    echo "✓ Catppuccin theme already installed"
+fi
+
+# Install TPM plugins
+echo "Installing TPM plugins..."
+"$TPM_DIR/bin/install_plugins"
+echo "✓ TPM plugins installed"
+
+echo ""
+echo "Setup complete! Restart tmux or run: tmux source ~/.tmux.conf"
