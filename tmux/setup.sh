@@ -29,8 +29,19 @@ else
 fi
 
 # Install TPM plugins
+# install_plugins needs a tmux server that has sourced ~/.tmux.conf
+# (that's what sets TMUX_PLUGIN_MANAGER_PATH), so make sure one has.
 echo "Installing TPM plugins..."
+TEMP_SESSION=""
+if ! tmux has-session 2>/dev/null; then
+    TEMP_SESSION="tpm-setup-$$"
+    tmux new-session -d -s "$TEMP_SESSION"
+fi
+tmux source-file ~/.tmux.conf
 "$TPM_DIR/bin/install_plugins"
+if [ -n "$TEMP_SESSION" ]; then
+    tmux kill-session -t "$TEMP_SESSION"
+fi
 echo "✓ TPM plugins installed"
 
 echo ""
